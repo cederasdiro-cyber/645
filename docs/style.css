@@ -1,0 +1,23 @@
+* { box-sizing: border-box; }
+body { margin: 0; font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f4f6fb; color: #111827; }
+.hero { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; padding: 32px; background: #0f172a; color: #f8fafc; }
+.hero h1 { margin: 0 0 8px; font-size: clamp(2rem, 3vw, 3rem); }
+.hero p { margin: 0; max-width: 40rem; line-height: 1.6; }
+.hero-links { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.button { display: inline-flex; align-items: center; justify-content: center; padding: 0.85rem 1.3rem; border-radius: 999px; text-decoration: none; font-weight: 600; color: #0f172a; background: #f8fafc; border: 1px solid transparent; transition: transform 0.15s ease, background 0.15s ease; }
+.button:hover { transform: translateY(-1px); background: #e2e8f0; }
+.button-secondary { color: #f8fafc; background: rgba(255,255,255,0.12); border-color: rgba(255,255,255,0.18); }
+.panel { margin: 24px auto; max-width: 1100px; padding: 24px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 18px; box-shadow: 0 24px 80px rgba(15,23,42,0.08); }
+.panel-header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; align-items: center; }
+.panel-header h2 { margin: 0 0 0.5rem; }
+.controls { margin: 16px 0; }
+.controls input { width: 100%; max-width: 480px; padding: 0.85rem 1rem; border: 1px solid #cbd5e1; border-radius: 12px; outline: none; }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 14px 16px; text-align: left; border-bottom: 1px solid #e2e8f0; }
+th { color: #0f172a; font-weight: 700; }
+tbody tr:hover { background: #f8fafc; }
+.status { margin: 0.5rem 0 0; color: #475569; }
+.file-preview { width: 100%; min-height: 260px; padding: 18px; margin: 0; background: #111827; color: #f8fafc; border-radius: 16px; border: 1px solid #0f172a; overflow: auto; white-space: pre-wrap; word-break: break-word; }
+.footer { max-width: 1100px; margin: 0 auto 48px; padding: 0 24px; color: #475569; font-size: 0.95rem; }
+@media (max-width: 720px) { .hero { padding: 24px 16px; } .panel { margin: 16px; } }

@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid">
+  <h1>Поиск каталога продукции</h1>
+  <form method="get" class="row gy-3 gx-3 align-items-end mb-4">
+    <div class="col-md-4">
+      <label class="form-label">БИН / ИИН</label>
+      <input name="bin_iin" class="form-control" value="{{ filters.get('bin_iin', '') }}" placeholder="bin_iin" />
+    </div>
+    <div class="col-md-4">
+      <label class="form-label">Компания</label>
+      <input name="company_name" class="form-control" value="{{ filters.get('company_name', '') }}" placeholder="company_name" />
+    </div>
+    <div class="col-md-4">
+      <label class="form-label">OKED</label>
+      <input name="oked_codes" class="form-control" value="{{ filters.get('oked_codes', '') }}" placeholder="oked_codes" />
+    </div>
+    <div class="col-md-4">
+      <label class="form-label">Регион / KATO</label>
+      <input name="region_kato" class="form-control" value="{{ filters.get('region_kato', '') }}" placeholder="region_kato" />
+    </div>
+    <div class="col-md-4">
+      <label class="form-label">Адрес</label>
+      <input name="production_address" class="form-control" value="{{ filters.get('production_address', '') }}" placeholder="production_address" />
+    </div>
+    <div class="col-md-4">
+      <label class="form-label">Продукт</label>
+      <input name="product_name" class="form-control" value="{{ filters.get('product_name', '') }}" placeholder="product_name" />
+    </div>
+    <div class="col-md-4">
+      <label class="form-label">TN VED</label>
+      <input name="tnved_code_10" class="form-control" value="{{ filters.get('tnved_code_10', '') }}" placeholder="tnved_code_10" />
+    </div>
+    <div class="col-md-4">
+      <label class="form-label">KP VED</label>
+      <input name="kpved_code" class="form-control" value="{{ filters.get('kpved_code', '') }}" placeholder="kpved_code" />
+    </div>
+    <div class="col-md-4">
+      <label class="form-label">ENSTRU</label>
+      <input name="enstru_code" class="form-control" value="{{ filters.get('enstru_code', '') }}" placeholder="enstru_code" />
+    </div>
+    <div class="col-md-2">
+      <label class="form-label">Страница</label>
+      <input name="page" type="number" min="1" class="form-control" value="{{ page }}" />
+    </div>
+    <div class="col-md-2">
+      <label class="form-label">На страницу</label>
+      <input name="limit" type="number" min="1" max="200" class="form-control" value="{{ limit }}" />
+    </div>
+    <div class="col-md-12">
+      <button type="submit" class="btn btn-primary">Поиск</button>
+      <a class="btn btn-outline-secondary" href="{{ url_for('search_front') }}">Сброс</a>
+      <a class="btn btn-secondary ms-2" href="{{ url_for('all_data') }}">Весь каталог API</a>
+    </div>
+  </form>
+
+  <div class="mb-3">
+    <div class="card p-3 bg-white border">
+      <strong>Внимание:</strong> поиск показывает страницу результата. Для просмотра всех данных каталога используйте <a href="{{ url_for('all_data') }}">полные данные</a>.
+    </div>
+  </div>
+
+  {% if result and result.data %}
+  <div class="mb-3">
+    <strong>Страница:</strong> {{ result.meta.page }} / {{ result.meta.totalPages }}
+    &middot; <strong>Всего:</strong> {{ result.meta.total }}
+  </div>
+  <div class="row g-4">
+    {% for item in result.data %}
+    <div class="col-12">
+      <div class="card p-3">
+        <div class="d-flex align-items-start justify-content-between mb-3">
+          <div>
+            <h2 class="mb-1">{{ item.product_name or item.company_name or 'Товар' }}</h2>
+            <p class="mb-1 text-muted">Код: {{ item.product_code or '—' }} · Рег. номер: {{ item.registration_number or '—' }}</p>
+          </div>
+          <div class="text-end">
+            <span class="badge badge-light">{{ item.oked_names or '—' }}</span>
+          </div>
+        </div>
+
+        <div class="row g-3 mb-3">
+          <div class="col-md-4"><strong>Компания</strong><div>{{ item.company_name or '—' }}</div></div>
+          <div class="col-md-4"><strong>Адрес</strong><div>{{ item.production_address or '—' }}</div></div>
+          <div class="col-md-4"><strong>OKED</strong><div>{{ item.oked_codes or '—' }}</div></div>
+          <div class="col-md-4"><strong>TN VED</strong><div>{{ item.tnved_code_10 or '—' }}</div></div>
+          <div class="col-md-4"><strong>KP VED</strong><div>{{ item.kpved_name or item.kpved_code or '—' }}</div></div>
+          <div class="col-md-4"><strong>ENSTRU</strong><div>{{ item.enstru_name or item.enstru_code or '—' }}</div></div>
+          <div class="col-md-4"><strong>Производство</strong><div>{{ item.production_capacity or '—' }}</div></div>
+          <div class="col-md-4"><strong>Телефон</strong><div>{{ item.phone or '—' }}</div></div>
+          <div class="col-md-4"><strong>Почта</strong><div>{{ item.email or '—' }}</div></div>
+          <div class="col-md-4"><strong>Дата включения</strong><div>{{ item.registry_inclusion_date or '—' }}</div></div>
+        </div>
+
+        <details>
+          <summary class="summary-link">Показать все поля записи</summary>
+          <div class="mt-3">
+            <table class="table table-sm mb-0">
+              <tbody>
+                {% for key, value in item.items() %}
+                <tr>
+                  <th>{{ key }}</th>
+                  <td>
+                    {% if value is mapping or value is sequence and value is not string %}
+                      <pre>{{ value|tojson(indent=2) }}</pre>
+                    {% else %}
+                      {{ value or '—' }}
+                    {% endif %}
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </details>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% elif result %}
+    <div class="card p-3">Ничего не найдено по запросу.</div>
+  {% endif %}
+</div>
+{% endblock %}

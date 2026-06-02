@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid">
+  <h1>Полные данные API</h1>
+  <p class="lead">Здесь можно просмотреть весь открытый реестр производителей и весь каталог продукции из API e-Ondiris.</p>
+  {% if updated_at or last_error %}
+  <div class="alert alert-info">
+    {% if updated_at %}
+      Последний обновлённый кэш: <strong>{{ updated_at }}</strong>.
+    {% endif %}
+    {% if last_error %}
+      <div>Последняя ошибка: <strong>{{ last_error }}</strong></div>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  <div class="row g-4">
+    <div class="col-md-6">
+      <div class="card p-3">
+        <h2>Производители</h2>
+        <p>Всего записей: <strong>{{ manufacturers.meta.total }}</strong></p>
+        <p>Страница: {{ manufacturers.meta.page }} / {{ manufacturers.meta.totalPages }}</p>
+        <a class="btn btn-primary" href="{{ url_for('view_all_manufacturers') }}">Показать всё на сайте</a>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="card p-3">
+        <h2>Каталог продукции</h2>
+        <p>Всего записей: <strong>{{ catalog.meta.total }}</strong></p>
+        <p>Страница: {{ catalog.meta.page }} / {{ catalog.meta.totalPages }}</p>
+        <a class="btn btn-primary" href="{{ url_for('view_all_catalog') }}">Показать всё на сайте</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4 mt-3">
+    <div class="col-12">
+      <div class="card p-3">
+        <h2>ЭЦП / авторизованные данные</h2>
+        {% if auth_enabled %}
+          <p>Авторизованный доступ включён.</p>
+          <p>Последнее обновление: <strong>{{ auth_updated_at or 'нет данных' }}</strong></p>
+          {% if auth_last_error %}
+            <p class="text-danger">Последняя ошибка: {{ auth_last_error }}</p>
+          {% endif %}
+          <div class="d-grid gap-2">
+            <a class="btn btn-success" href="{{ url_for('view_all_manufacturers_auth') }}">Показать производителей (ЭЦП)</a>
+            <a class="btn btn-success" href="{{ url_for('view_all_catalog_auth') }}">Показать каталог (ЭЦП)</a>
+          </div>
+        {% else %}
+          <p>Для доступа к ЭЦП-данным вставьте cookies AUTH_SESSION_ID, KC_AUTH_SESSION_HASH и KC_RESTART.</p>
+          <form method="post" class="mt-3">
+            <div class="mb-3">
+              <label class="form-label">Строка cookies</label>
+              <textarea name="cookies" class="form-control" rows="5" placeholder="AUTH_SESSION_ID=...; KC_AUTH_SESSION_HASH=...; KC_RESTART=..."></textarea>
+            </div>
+            {% if auth_form_error %}
+              <div class="alert alert-danger">{{ auth_form_error }}</div>
+            {% endif %}
+            <button type="submit" class="btn btn-primary">Сохранить cookies</button>
+          </form>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <section class="mt-4">
+    <h2>Как получить всё на сайте</h2>
+    <ol>
+      <li>Нажмите «Показать всё на сайте» для нужного набора данных.</li>
+      <li>Дождитесь, пока сайт загрузит все страницы API.</li>
+      <li>Просмотрите все данные прямо здесь в браузере.</li>
+    </ol>
+    <p>Если API возвращает данные — вы увидите их в полном виде на этой странице.</p>
+  </section>
+</div>
+{% endblock %}

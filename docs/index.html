@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>GitHub Repo Browser — 645</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="hero">
+      <div>
+        <h1>GitHub Repo Browser</h1>
+        <p>Отдельный проект на GitHub Pages для просмотра содержимого репозитория в реальном времени.</p>
+      </div>
+      <div class="hero-links">
+        <a class="button" href="https://github.com/cederasdiro-cyber/645" target="_blank">Исходный репозиторий</a>
+        <a class="button button-secondary" href="https://raw.githubusercontent.com/cederasdiro-cyber/645/main/README.md" target="_blank">README</a>
+      </div>
+    </header>
+
+    <section class="panel">
+      <div class="panel-header">
+        <div>
+          <h2>Файлы репозитория</h2>
+          <p>Страница обновляет список файлов при перезагрузке и по кнопке «Обновить».</p>
+        </div>
+        <button id="refresh-button" class="button">Обновить</button>
+      </div>
+
+      <div class="controls">
+        <input id="filter-input" type="search" placeholder="Фильтр по пути или имени файла" />
+      </div>
+
+      <div id="status" class="status">Загрузка...</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Путь</th>
+              <th>Тип</th>
+              <th>SHA</th>
+              <th>Действие</th>
+            </tr>
+          </thead>
+          <tbody id="file-list"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel preview-panel">
+      <h2>Просмотр файла</h2>
+      <div id="preview-info" class="status">Выберите файл для просмотра.</div>
+      <pre id="file-preview" class="file-preview"></pre>
+    </section>
+
+    <footer class="footer">
+      <p>Репозиторий: <strong>cederasdiro-cyber/645</strong> • Ветка: <strong>main</strong></p>
+      <p>Для публичного доступа включите GitHub Pages в настройках репозитория.</p>
+    </footer>
+
+    <script src="app.js"></script>
+  </body>
+</html>

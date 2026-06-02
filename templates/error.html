@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid">
+  <h1>Ошибка</h1>
+  <div class="alert alert-danger" role="alert">
+    {{ error }}
+  </div>
+  <p>Попробуйте обновить страницу или вернуться к <a href="{{ url_for('index') }}">главной</a>.</p>
+</div>
+{% endblock %}

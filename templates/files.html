@@ -1,0 +1,262 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid py-4">
+  <h1 class="mb-4">📁 Загруженные файлы</h1>
+
+  <!-- Статистика -->
+  <div class="row mb-4">
+    <div class="col-md-3">
+      <div class="card">
+        <div class="card-body">
+          <h6 class="card-title text-muted">Всего файлов</h6>
+          <h2 id="total-files">0</h2>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card">
+        <div class="card-body">
+          <h6 class="card-title text-muted">Общий размер</h6>
+          <h5 id="total-size">0 MB</h5>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card">
+        <div class="card-body">
+          <h6 class="card-title text-muted">Спарсено</h6>
+          <h5 id="parsed-count">0</h5>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card">
+        <div class="card-body">
+          <h6 class="card-title text-muted">Endpoints</h6>
+          <h5 id="endpoints-count">0</h5>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Таблица файлов -->
+  <div class="card">
+    <div class="card-header bg-light d-flex justify-content-between align-items-center">
+      <h5 class="mb-0">Список файлов</h5>
+      <button class="btn btn-sm btn-primary" onclick="loadFiles()">🔄 Обновить</button>
+    </div>
+    <div class="card-body">
+      <div class="table-responsive">
+        <table class="table table-hover" id="files-table">
+          <thead class="table-light">
+            <tr>
+              <th>📄 Имя файла</th>
+              <th>📊 Размер</th>
+              <th>📁 Тип</th>
+              <th>🏢 Компания</th>
+              <th>🔍 Статус</th>
+              <th>📅 Дата</th>
+              <th>⚙️ Действия</th>
+            </tr>
+          </thead>
+          <tbody id="files-body">
+            <tr>
+              <td colspan="7" class="text-center text-muted py-3">
+                <div class="spinner-border spinner-border-sm me-2"></div>
+                Загрузка...
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модальное окно для деталей файла -->
+  <div class="modal fade" id="fileModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">📋 Детали файла</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div id="file-details"></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Закрыть</button>
+          <button type="button" class="btn btn-primary" id="download-btn">💾 Скачать</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .file-size {
+    font-family: monospace;
+    font-size: 0.9em;
+  }
+  .status-parsed {
+    background-color: #d4edda;
+    color: #155724;
+    padding: 0.25rem 0.5rem;
+    border-radius: 3px;
+    font-size: 0.85em;
+  }
+  .status-pending {
+    background-color: #fff3cd;
+    color: #856404;
+    padding: 0.25rem 0.5rem;
+    border-radius: 3px;
+    font-size: 0.85em;
+  }
+  .status-error {
+    background-color: #f8d7da;
+    color: #721c24;
+    padding: 0.25rem 0.5rem;
+    border-radius: 3px;
+    font-size: 0.85em;
+  }
+  .btn-group-sm {
+    display: flex;
+    gap: 3px;
+  }
+  .btn-group-sm .btn {
+    padding: 0.25rem 0.5rem;
+    font-size: 0.85em;
+  }
+</style>
+
+<script>
+async function loadFiles() {
+  try {
+    // Загрузить файлы
+    const filesRes = await fetch('/api/files?limit=100');
+    const filesData = await filesRes.json();
+    
+    // Загрузить статистику
+    const statsRes = await fetch('/api/files/stats');
+    const statsData = await statsRes.json();
+    
+    // Обновить статистику
+    const stats = statsData.stats || {};
+    document.getElementById('total-files').textContent = stats.total_files || 0;
+    document.getElementById('total-size').textContent = (stats.total_size_mb || 0) + ' MB';
+    document.getElementById('parsed-count').textContent = stats.parsed_files || 0;
+    document.getElementById('endpoints-count').textContent = stats.unique_endpoints || 0;
+    
+    // Заполнить таблицу
+    const files = filesData.files || [];
+    const tbody = document.getElementById('files-body');
+    
+    if (files.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted py-3">Нет загруженных файлов</td></tr>';
+      return;
+    }
+    
+    tbody.innerHTML = files.map(file => `
+      <tr>
+        <td>
+          <span title="${file.saved_name}">
+            ${file.saved_name.substring(0, 30)}${file.saved_name.length > 30 ? '...' : ''}
+          </span>
+        </td>
+        <td class="file-size">${formatFileSize(file.size_bytes || 0)}</td>
+        <td><span class="badge bg-secondary">${file.source_entity_type || 'unknown'}</span></td>
+        <td>${file.source_company_name || '-'}</td>
+        <td>
+          <span class="status-${file.parse_status || 'pending'}">
+            ${file.parse_status ? (file.parse_status === 'parsed' ? '✓ Спарсено' : '✗ Ошибка') : '⏳ Ожидание'}
+          </span>
+        </td>
+        <td><small>${new Date(file.created_at).toLocaleDateString('ru-RU')}</small></td>
+        <td>
+          <div class="btn-group-sm">
+            <button class="btn btn-sm btn-outline-primary" onclick="downloadFile(${file.id}, '${file.saved_name}')">
+              💾 Скачать
+            </button>
+            <button class="btn btn-sm btn-outline-info" onclick="viewDetails(${file.id}, '${file.saved_name}')">
+              👁️ Детали
+            </button>
+          </div>
+        </td>
+      </tr>
+    `).join('');
+    
+  } catch (error) {
+    console.error('Error loading files:', error);
+    document.getElementById('files-body').innerHTML = `
+      <tr><td colspan="7" class="text-center text-danger py-3">
+        Ошибка загрузки: ${error.message}
+      </td></tr>
+    `;
+  }
+}
+
+function formatFileSize(bytes) {
+  if (bytes === 0) return '0 B';
+  const k = 1024;
+  const sizes = ['B', 'KB', 'MB', 'GB'];
+  const i = Math.floor(Math.log(bytes) / Math.log(k));
+  return Math.round((bytes / Math.pow(k, i)) * 100) / 100 + ' ' + sizes[i];
+}
+
+function downloadFile(fileId, filename) {
+  window.location.href = `/api/files/${fileId}/download`;
+}
+
+async function viewDetails(fileId, filename) {
+  try {
+    const res = await fetch(`/api/files/${fileId}/data`);
+    const data = await res.json();
+    
+    let detailsHtml = `
+      <h6>${filename}</h6>
+      <table class="table table-sm">
+        <tr><th>ID:</th><td>${data.file_id || fileId}</td></tr>
+        <tr><th>Имя:</th><td>${data.saved_name || '-'}</td></tr>
+        <tr><th>Статус парсинга:</th><td>${data.parse_status || '-'}</td></tr>
+    `;
+    
+    if (data.parsed_metadata) {
+      const meta = typeof data.parsed_metadata === 'string' 
+        ? JSON.parse(data.parsed_metadata) 
+        : data.parsed_metadata;
+      
+      detailsHtml += '<tr><th colspan="2">Парсированные данные:</th></tr>';
+      
+      if (meta.format) {
+        detailsHtml += `<tr><td colspan="2"><strong>Формат:</strong> ${meta.format}</td></tr>`;
+      }
+      
+      if (meta.page_count) {
+        detailsHtml += `<tr><td colspan="2"><strong>Страниц:</strong> ${meta.page_count}</td></tr>`;
+      }
+      
+      if (meta.sheets) {
+        const sheetNames = Object.keys(meta.sheets).join(', ');
+        detailsHtml += `<tr><td colspan="2"><strong>Листы:</strong> ${sheetNames}</td></tr>`;
+      }
+      
+      if (meta.line_count) {
+        detailsHtml += `<tr><td colspan="2"><strong>Строк:</strong> ${meta.line_count}</td></tr>`;
+      }
+    }
+    
+    detailsHtml += '</table>';
+    document.getElementById('file-details').innerHTML = detailsHtml;
+    document.getElementById('download-btn').onclick = () => downloadFile(fileId, filename);
+    
+    const modal = new bootstrap.Modal(document.getElementById('fileModal'));
+    modal.show();
+  } catch (error) {
+    alert('Ошибка загрузки деталей: ' + error.message);
+  }
+}
+
+// Загрузить файлы при открытии страницы
+document.addEventListener('DOMContentLoaded', loadFiles);
+</script>
+{% endblock %}

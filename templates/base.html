@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>e-Ondiris Data Viewer</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+  </head>
+  <body>
+    <div class="d-flex">
+      <nav class="sidebar bg-white border-end p-3">
+        <h4>Меню</h4>
+        <div class="nav flex-column">
+          <a class="nav-link" href="{{ url_for('index') }}">Главная</a>
+          <a class="nav-link" href="{{ url_for('search') }}">Поиск производителей</a>
+          <a class="nav-link" href="{{ url_for('search_front') }}">Поиск каталога</a>
+          <a class="nav-link" href="{{ url_for('all_data') }}">Полные данные</a>
+          <hr>
+          <a class="nav-link text-primary" href="{{ url_for('upload_page') }}">📤 Загрузить файл</a>
+          <a class="nav-link" href="{{ url_for('files_page') }}">📁 Мои файлы</a>
+          <a class="nav-link" href="{{ url_for('repo_page') }}">📂 Репозиторий</a>
+        </div>
+      </nav>
+      <main class="content flex-fill">
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </body>
+</html>

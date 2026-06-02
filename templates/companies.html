@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>e-Ondiris - Выбор компании</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #f8f9fa; }
+        .card { box-shadow: 0 0.125rem 0.25rem rgba(0,0,0,0.075); margin-bottom: 20px; }
+        .btn-primary { background-color: #0066cc; border-color: #0066cc; }
+        .btn-primary:hover { background-color: #0052a3; }
+        pre { background-color: #f5f5f5; padding: 15px; border-radius: 5px; overflow-x: auto; }
+        .stat { text-align: center; padding: 15px; border-radius: 5px; background: white; margin: 10px 0; }
+        .stat h3 { margin: 10px 0; color: #0066cc; }
+        .product-row { padding: 10px; border-bottom: 1px solid #eee; }
+        .product-row:hover { background-color: #f9f9f9; }
+    </style>
+</head>
+<body>
+<div class="container mt-5">
+    <h1 class="mb-4">📊 e-Ondiris - Данные товаров по компаниям</h1>
+    
+    <!-- Statistics -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="stat">
+                <h3>{{ stats.total_products }}</h3>
+                <p>Всего товаров</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat">
+                <h3>{{ stats.active_products }}</h3>
+                <p>Активных товаров</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat">
+                <h3>{{ stats.unique_companies }}</h3>
+                <p>Компаний</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat">
+                <h3>{{ stats.total_events }}</h3>
+                <p>События</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cache Status -->
+    {% if updated_at %}
+    <div class="alert alert-info">
+        ✅ Кэш обновлён: <strong>{{ updated_at }}</strong>
+        {% if last_error %}<br>⚠️ Последняя ошибка: {{ last_error }}{% endif %}
+    </div>
+    {% endif %}
+
+    <!-- Company Selection -->
+    <div class="card">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0">🏢 Выберите компанию</h5>
+        </div>
+        <div class="card-body">
+            <form method="get" class="mb-3">
+                <div class="row">
+                    <div class="col-md-10">
+                        <select name="company" class="form-select" onchange="this.form.submit()">
+                            <option value="">-- Выберите компанию --</option>
+                            {% for company in companies %}
+                            <option value="{{ company }}" {% if selected_company == company %}selected{% endif %}>{{ company }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        {% if selected_company %}
+                        <a href="/all" class="btn btn-secondary w-100">Сбросить</a>
+                        {% endif %}
+                    </div>
+                </div>
+            </form>
+
+            {% if selected_company %}
+            <div class="alert alert-success">
+                <strong>Выбрана компания:</strong> {{ selected_company }}<br>
+                <strong>Товаров:</strong> {{ company_products|length }}
+            </div>
+
+            <!-- Products List -->
+            {% if company_products %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Код товара</th>
+                            <th>Название товара</th>
+                            <th>Статус</th>
+                            <th>Локализация</th>
+                            <th>Мощность</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for product in company_products %}
+                        <tr>
+                            <td><code>{{ product.product_code }}</code></td>
+                            <td>{{ product.product_name }}</td>
+                            <td>
+                                {% if product.status == 'active' %}
+                                <span class="badge bg-success">Активный</span>
+                                {% else %}
+                                <span class="badge bg-danger">Неактивный</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ product.localization_level or '-' }}</td>
+                            <td>{{ product.production_capacity or '-' }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="alert alert-warning">
+                Для выбранной компании не найдено товаров
+            </div>
+            {% endif %}
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- API Endpoints Info -->
+    <div class="card mt-4">
+        <div class="card-header bg-secondary text-white">
+            <h5 class="mb-0">🔌 API Endpoints</h5>
+        </div>
+        <div class="card-body">
+            <h6>Получить все компании:</h6>
+            <pre>GET /api/companies</pre>
+
+            <h6>Получить товары компании:</h6>
+            <pre>GET /api/company/&lt;company_name&gt;/products?limit=100</pre>
+
+            <h6>Поиск товаров в БД:</h6>
+            <pre>GET /api/products/tracking?q=поиск&limit=50</pre>
+
+            <h6>Получить полную историю товара:</h6>
+            <pre>GET /api/products/&lt;product_code&gt;</pre>
+
+            <h6>Экспортировать товары:</h6>
+            <pre>GET /api/export/products?format=json
+GET /api/export/products?format=csv</pre>
+
+            <h6>Статистика БД:</h6>
+            <pre>GET /api/db/stats</pre>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="text-center mt-5 mb-3 text-muted">
+        <small>e-Ondiris API Client | Все данные загружаются в фоновом режиме</small>
+    </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

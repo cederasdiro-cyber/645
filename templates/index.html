@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid">
+  <div class="hero mb-4">
+    <div class="row align-items-center">
+      <div class="col-lg-7">
+        <h1>e-Ondiris: доступ к данным реестра</h1>
+        <p class="lead">Здесь можно получить все доступные публичные данные с сайта <a href="https://e-ondiris.gov.kz/" target="_blank">e-ondiris.gov.kz</a>, искать записи и просматривать весь каталог прямо на сайте.</p>
+        <div class="mt-4">
+          <a class="btn btn-primary me-2" href="{{ url_for('search') }}">Поиск производителей</a>
+          <a class="btn btn-secondary" href="{{ url_for('search_front') }}">Поиск каталога</a>
+        </div>
+      </div>
+      <div class="col-lg-5 text-lg-end mt-4 mt-lg-0">
+        <div class="card p-4">
+          <h2>Что доступно</h2>
+          <ul>
+            <li>Поиск по реестру производителей</li>
+            <li>Поиск по каталогу продукции</li>
+            <li>Просмотр всех данных API</li>
+            <li>Работа без внешних зависимостей</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-md-6">
+      <div class="card p-3">
+        <h2>Поиск производителей</h2>
+        <p>Ищите записи производителя в открытом реестре.</p>
+        <a class="btn btn-primary" href="{{ url_for('search') }}">Открыть поиск</a>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="card p-3">
+        <h2>Поиск каталога</h2>
+        <p>Ищите записи в большем каталоге продукции.</p>
+        <a class="btn btn-primary" href="{{ url_for('search_front') }}">Открыть поиск каталога</a>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="card p-3">
+        <h2>Полные данные</h2>
+        <p>Просмотрите весь открытый реестр и каталог продукции, который возвращает API e-Ondiris.</p>
+        <a class="btn btn-secondary" href="{{ url_for('all_data') }}">Перейти</a>
+      </div>
+    </div>
+    <div class="col-md-12">
+      <div class="card p-3">
+        <h2>Все данные API</h2>
+        <p>Через эту страницу вы сможете увидеть всё, что возвращает API e-Ondiris: полный реестр производителей и полный каталог продукции.</p>
+        <a class="btn btn-primary" href="{{ url_for('all_data') }}">Перейти к полным данным</a>
+      </div>
+    </div>
+  </div>
+  <section class="mt-4">
+    <h2>Как пользоваться</h2>
+    <ol>
+      <li>Перейдите в раздел <strong>Поиск реестра</strong>.</li>
+      <li>Введите поисковую фразу или фильтры.</li>
+      <li>Нажмите <strong>Поиск</strong> и просмотрите результаты.</li>
+      <li>Для просмотра всей базы используйте кнопку «Перейти» на странице «Полные данные».</li>
+    </ol>
+  </section>
+</div>
+{% endblock %}

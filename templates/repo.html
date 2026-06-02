@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <div class="page-header">
+    <h1>Репозиторий проекта</h1>
+    <p>Список файлов обновляется автоматически каждые 5 секунд.</p>
+  </div>
+
+  <div id="repo-status" class="repo-status">Загрузка списка файлов...</div>
+
+  <div class="repo-actions">
+    <button id="refresh-button" type="button">Обновить сейчас</button>
+  </div>
+
+  <div class="repo-table-wrap">
+    <table class="repo-table">
+      <thead>
+        <tr>
+          <th>Путь</th>
+          <th>Размер</th>
+          <th>Изменено</th>
+          <th>Действие</th>
+        </tr>
+      </thead>
+      <tbody id="repo-files"></tbody>
+    </table>
+  </div>
+
+  <script>
+    const status = document.getElementById('repo-status');
+    const fileBody = document.getElementById('repo-files');
+    const refreshButton = document.getElementById('refresh-button');
+
+    async function loadRepoFiles() {
+      status.textContent = 'Обновление списка...';
+      try {
+        const response = await fetch('/api/repo/files');
+        const data = await response.json();
+        if (data.status !== 'ok') {
+          status.textContent = 'Ошибка при получении списка файлов.';
+          return;
+        }
+
+        fileBody.innerHTML = '';
+        data.files.forEach(file => {
+          const row = document.createElement('tr');
+
+          const pathCell = document.createElement('td');
+          pathCell.textContent = file.path;
+          row.appendChild(pathCell);
+
+          const sizeCell = document.createElement('td');
+          sizeCell.textContent = new Intl.NumberFormat('ru-RU').format(file.size) + ' B';
+          row.appendChild(sizeCell);
+
+          const mtimeCell = document.createElement('td');
+          mtimeCell.textContent = new Date(file.mtime).toLocaleString('ru-RU');
+          row.appendChild(mtimeCell);
+
+          const actionCell = document.createElement('td');
+          const link = document.createElement('a');
+          link.href = '/repo/raw/' + encodeURIComponent(file.path);
+          link.textContent = 'Открыть';
+          link.target = '_blank';
+          actionCell.appendChild(link);
+          row.appendChild(actionCell);
+
+          fileBody.appendChild(row);
+        });
+
+        status.textContent = 'Файлов: ' + data.count + '. Последнее обновление: ' + new Date().toLocaleTimeString('ru-RU');
+      } catch (err) {
+        status.textContent = 'Ошибка: не удалось загрузить список файлов.';
+      }
+    }
+
+    refreshButton.addEventListener('click', loadRepoFiles);
+    loadRepoFiles();
+    setInterval(loadRepoFiles, 5000);
+  </script>
+{% endblock %}
